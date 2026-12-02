@@ -94,3 +94,24 @@ The key is set on the server by its publisher (official hubbies: `app:hubby:secr
 sealed there, and never sent to a device: the calls to that API go through the server, which puts
 it in (and blanks it out of the answers). Its `rate` is then shared by every account (a shared
 key's limit is everyone's), and its cache too. A hubby's own `{secret:…}` in a call is dropped.
+
+An API called as the user, with their account at the service, names their connection,
+`{connection:<provider>}`, a provider the hubby declares in its `connect`:
+
+```json
+"connect": { "providers": {
+	"tmdb": { "label": "TMDB", "flow": "approval",
+		"start":    { "post": "https://api.themoviedb.org/4/auth/request_token", "auth": "Bearer {secret:tmdb}", "read": "request_token" },
+		"approve":  "https://www.themoviedb.org/auth/access?request_token={request_token}",
+		"exchange": { "post": "https://api.themoviedb.org/4/auth/access_token", "auth": "Bearer {secret:tmdb}",
+		              "body": { "request_token": "{request_token}" }, "read": "access_token", "account": "account_id" } },
+	"weather": { "label": "OpenWeather", "flow": "key", "help": "https://home.openweathermap.org/api_keys",
+		"test": { "get": "https://api.openweathermap.org/data/2.5/weather?q=Paris&appid={key}" } }
+} }
+```
+
+`approval`: the server asks for a request token, the user approves it on the provider's page, the
+server exchanges it. `key`: the app asks the user for their key (the hubby never sees it), the
+server tries it with `test`. Its calls go to the hosts of its `net` APIs only. `oauth.connect(provider)`
+connects an account; its token stays with the app, which puts it in the calls (`net.fetch` answers
+`not_connected` until one is connected). Settings › Connections lists and removes them.
