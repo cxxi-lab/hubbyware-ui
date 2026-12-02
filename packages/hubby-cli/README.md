@@ -62,3 +62,24 @@ hubby ai pin chat bartowski/Qwen_Qwen3-0.6B-GGUF Qwen_Qwen3-0.6B-Q8_0.gguf --ram
 file's sha256 and size from Hugging Face; a variant of the same repo and files is replaced. `--vram`
 and `--ram` (MiB) are what it needs to run well (on the GPU) and at all (on the CPU); the device
 warns, or refuses, accordingly. The build refuses a model not pinned this way.
+
+## Its external APIs (hubby.json "net")
+
+The APIs a hubby calls and the hosts of the pictures it shows, from the user's devices (each with
+the user's own address, so per-address limits are the user's): `net.fetch(api, path, init)` and
+`net.mediaUrl(url)` in the SDK (4.8.0). Each host it names asks the account's consent
+(`net:<host>`); a call outside them is refused.
+
+```json
+"net": {
+	"apis": {
+		"anilist": { "base": "https://graphql.anilist.co", "rate": "80/min", "idempotent": ["POST /"], "cache": { "default": "6h", "max": "30d" } }
+	},
+	"media": ["s4.anilist.co"]
+}
+```
+
+`base`: https, by name. `headers` and `query`: added to every call (they win over the hubby's).
+`rate`: per device, calls past it wait. `cache`: GET (and the `idempotent` calls) kept on the
+device: `rules` by path prefix, else the answer's `Cache-Control`, else `default`, never past
+`max`. The build fails on anything a device would refuse.
