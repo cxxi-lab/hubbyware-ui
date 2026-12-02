@@ -83,3 +83,14 @@ the user's own address, so per-address limits are the user's): `net.fetch(api, p
 `rate`: per device, calls past it wait. `cache`: GET (and the `idempotent` calls) kept on the
 device: `rules` by path prefix, else the answer's `Cache-Control`, else `default`, never past
 `max`. The build fails on anything a device would refuse.
+
+An API with its publisher's key names it in a header or a parameter, `{secret:<name>}`:
+
+```json
+"tmdb": { "base": "https://api.themoviedb.org/3", "headers": { "Authorization": "Bearer {secret:tmdb}" } }
+```
+
+The key is set on the server by its publisher (official hubbies: `app:hubby:secret <hubby> <name>`),
+sealed there, and never sent to a device: the calls to that API go through the server, which puts
+it in (and blanks it out of the answers). Its `rate` is then shared by every account (a shared
+key's limit is everyone's), and its cache too. A hubby's own `{secret:…}` in a call is dropped.
